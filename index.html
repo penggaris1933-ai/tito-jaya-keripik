@@ -324,10 +324,87 @@ function openCart() {
   document.getElementById("cartOverlay").style.display = "flex";
 }
 
-function openAdmin() {
-  renderAdmin();
+
+async function openAdmin() {
   document.getElementById("adminOverlay").style.display = "flex";
+  document.getElementById("loginMessage").textContent = "";
+
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (session) {
+    await checkAdminRole(session.user.id);
+  } else {
+    showAdminLogin();
+  }
 }
+
+function showAdminLogin() {
+  document.getElementById("adminLogin").style.display = "block";
+  document.getElementById("adminPanel").style.display = "none";
+}
+
+function showAdminPanel() {
+  document.getElementById("adminLogin").style.display = "none";
+  document.getElementById("adminPanel").style.display = "block";
+  renderAdmin();
+}
+
+async function checkAdminRole(userId) {
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error || !data || data.role !== "admin") {
+    await supabaseClient.auth.signOut();
+    showAdminLogin();
+    document.getElementById("loginMessage").textContent =
+      "Akun ini bukan admin.";
+    return false;
+  }
+
+  showAdminPanel();
+  return true;
+}
+
+async function loginAdmin() {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  if (!email || !password) {
+    message.textContent = "Isi email dan password terlebih dahulu.";
+    return;
+  }
+
+  message.textContent = "Sedang memeriksa login...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = "Login gagal. Periksa email dan password.";
+    return;
+  }
+
+  const isAdmin = await checkAdminRole(data.user.id);
+
+  if (isAdmin) {
+    document.getElementById("adminPassword").value = "";
+  }
+}
+
+async function logoutAdmin() {
+  await supabaseClient.auth.signOut();
+  showAdminLogin();
+  document.getElementById("adminEmail").value = "";
+  document.getElementById("adminPassword").value = "";
+  document.getElementById("loginMessage").textContent = "";
+}
+
 
 function closeModal(id) {
   document.getElementById(id).style.display = "none";
