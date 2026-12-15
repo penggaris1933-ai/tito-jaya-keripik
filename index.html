@@ -205,14 +205,15 @@ async function loadProducts() {
   }
 
   products = data.map(p => ({
-    id: p.id,
-    name: p.name,
-    price: Number(p.price),
-    weight: p.weight || "",
-    emoji: "🍟",
-    desc: p.description || "",
-    stock: p.stock
-  }));
+  id: p.id,
+  name: p.name,
+  price: Number(p.price),
+  weight: p.weight || "",
+  emoji: "🍟",
+  image_url: p.image_url || "",
+  desc: p.description || "",
+  stock: p.stock
+}));
 
   // Hapus produk dari keranjang jika sudah tidak aktif
   Object.keys(cart).forEach(id => {
@@ -238,7 +239,11 @@ function renderProducts() {
     shown.length
       ? shown.map(p => `
         <article class="card">
-          <div class="product-art">${escapeHtml(p.emoji)}</div>
+          <div class="product-art">
+  ${p.image_url
+    ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" style="width:100%;height:100%;object-fit:cover">`
+    : escapeHtml(p.emoji)}
+</div>
           <div class="card-body">
             <div class="tag">${escapeHtml(p.weight || "Camilan pilihan")}</div>
             <h3>${escapeHtml(p.name)}</h3>
@@ -468,45 +473,83 @@ function checkout() {
   );
 }
 
+
 // TAMBAH PRODUK KE SUPABASE
 async function saveProduct() {
   const name = document.getElementById("pName").value.trim();
   const price = Number(document.getElementById("pPrice").value);
   const weight = document.getElementById("pWeight").value.trim();
   const description = document.getElementById("pDesc").value.trim();
+  const imageFile = document.getElementById("pImage").files[0];
 
-  if (!name || !price || price < 1) {
-    alert("Isi nama produk dan harga yang benar.");
+  if (!name || price <= 0) {
+    alert("Isi nama dan harga produk dengan benar.");
     return;
+  }
+
+  let imageUrl = null;
+
+  if (imageFile) {
+    if (!imageFile.type.startsWith("image/")) {
+      alert("File harus berupa gambar.");
+      return;
+    }
+
+    if (imageFile.size > 5 * 1024 * 1024) {
+      alert("Ukuran foto maksimal 5 MB.");
+      return;
+    }
+
+    const extension = imageFile.name.split(".").pop().toLowerCase();
+    const fileName = `${crypto.randomUUID()}.${extension}`;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from("foto-produk")
+      .upload(fileName, imageFile);
+
+    if (uploadError) {
+      alert("Gagal upload foto: " + uploadError.message);
+      return;
+    }
+
+    const { data: publicData } = supabaseClient
+      .storage
+      .from("foto-produk")
+      .getPublicUrl(fileName);
+
+    imageUrl = publicData.publicUrl;
   }
 
   const { error } = await supabaseClient
     .from("products")
     .insert([{
-      name,
-      price,
-      weight,
-      description,
+      name: name,
+      price: price,
+      weight: weight,
+      description: description,
+      image_url: imageUrl,
       stock: 10,
       is_active: true
     }]);
 
   if (error) {
-    alert("Gagal menambahkan produk: " + error.message);
+    alert("Gagal menyimpan produk: " + error.message);
     return;
   }
 
   alert("Produk berhasil ditambahkan!");
 
-  ["pName", "pPrice", "pWeight", "pDesc"].forEach(id => {
-    document.getElementById(id).value = "";
-  });
-
-  document.getElementById("pEmoji").value = "🥔";
+  document.getElementById("pName").value = "";
+  document.getElementById("pPrice").value = "";
+  document.getElementById("pWeight").value = "";
+  document.getElementById("pDesc").value = "";
+  document.getElementById("pImage").value = "";
 
   await loadProducts();
   renderAdmin();
 }
+
 
 // MENONAKTIFKAN PRODUK DI SUPABASE
 async function deleteProduct(id) {
