@@ -71,7 +71,7 @@ footer{background:#1c3828;color:#dce8dc;text-align:center;padding:25px;font-size
 <main>
   <section id="produk">
     <div class="section-head"><div><h2>Produk Pilihan</h2><p class="sub">Pilih camilan favoritmu.</p></div></div>
-    <div class="tools"><input class="field" id="search" placeholder="Cari keripik..." oninput="renderProducts()"></div>
+    <div class="tools"><input class="field" id="search" placeholder="Cari keripik..." oninput="loadProducts()"></div>
     <div class="grid" id="productGrid"></div>
   </section>
   <section class="info">
@@ -110,6 +110,7 @@ footer{background:#1c3828;color:#dce8dc;text-align:center;padding:25px;font-size
   </div>
   <div class="admin-list" id="adminList"></div>
 </div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const WA_NUMBER = "6281992370928"; // GANTI dengan nomor WhatsApp toko, format 62xxxxxxxxxx
 const defaults = [
@@ -117,13 +118,44 @@ const defaults = [
  {id:2,name:"Keripik Pisang",price:18000,weight:"150 gram",emoji:"🍌",desc:"Camilan pisang renyah untuk teman santai."},
  {id:3,name:"Keripik Pedas",price:17000,weight:"100 gram",emoji:"🌶️",desc:"Sensasi pedas dan gurih dalam setiap gigitan."}
 ];
-let products = JSON.parse(localStorage.getItem("titoProducts") || "null") || defaults;
+const SUPABASE_URL = "https://fsbxmqliuucfegauipku.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_DnbCIO1u0_Cv7IphnX5nzA_SFyWG2hu";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let products = [];
 let cart = {};
 function rupiah(n){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n)}
-function saveData(){localStorage.setItem("titoProducts",JSON.stringify(products))}
+async function loadProducts() {
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .order("id");
+
+  if (error) {
+    alert("Gagal mengambil produk: " + error.message);
+    return;
+  }
+
+  products = data.map(p => ({
+    id: p.id,
+    name: p.name,
+    price: Number(p.price),
+    weight: p.weight,
+    emoji: p.emoji,
+    desc: p.description
+  }));
+
+  renderProducts();
+  updateCart();
+}
 function renderProducts(){
  const q=document.getElementById("search").value.toLowerCase();
- const shown=products.filter(p=>p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q));
+ const shown=products.filter(p=>p.name.toLowerCase().includes(q)||(p.desc || "").toLowerCase().includes(q);
  document.getElementById("productGrid").innerHTML=shown.length?shown.map(p=>`
  <article class="card"><div class="product-art">${escapeHtml(p.emoji||"🥔")}</div><div class="card-body">
  <div class="tag">${escapeHtml(p.weight||"Camilan pilihan")}</div><h3>${escapeHtml(p.name)}</h3><div class="desc">${escapeHtml(p.desc||"Keripik pilihan dari TITO JAYA KERIPIK.")}</div>
