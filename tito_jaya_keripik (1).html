@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITO JAYA KERIPIK — Toko Keripik</title>
+<style>
+:root{--green:#244b35;--green2:#386747;--cream:#fff9ed;--gold:#e9b85b;--ink:#242820;--muted:#6d746a;--line:#e9e3d7}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--cream);color:var(--ink)}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+header{background:var(--green);color:white;position:sticky;top:0;z-index:5;box-shadow:0 3px 15px #14271922}
+.nav{max-width:1120px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{font-size:1.18rem;font-weight:900;letter-spacing:.04em}.brand span{color:var(--gold)}
+.nav-actions{display:flex;gap:9px;align-items:center}.nav button{background:transparent;color:white;padding:9px 12px;border-radius:9px}.nav button:hover{background:#ffffff18}
+.pill{background:var(--gold)!important;color:#2d321f!important;font-weight:800}
+.hero{background:linear-gradient(120deg,#1e432e,#426d48);color:white;overflow:hidden}
+.hero-inner{max-width:1120px;margin:auto;padding:64px 22px 58px;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:35px}
+.eyebrow{color:#f1cb7b;font-size:.78rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+h1{font-size:clamp(2.4rem,5vw,4.6rem);line-height:1.02;margin:14px 0 18px;max-width:650px}
+.hero p{color:#e1eadf;line-height:1.7;max-width:540px}.cta{background:var(--gold);color:#2c351f;padding:13px 19px;border-radius:10px;font-weight:900;margin-top:10px}
+.hero-art{min-height:280px;border-radius:28px;background:radial-gradient(circle at 50% 40%,#f9d78d 0 10%,#b97a32 11% 18%,transparent 19%),linear-gradient(145deg,#dba85a,#8b4b22);display:grid;place-items:center;box-shadow:inset 0 0 0 10px #ffffff18;position:relative}
+.chip-stack{font-size:7rem;filter:drop-shadow(0 18px 12px #44220b66);transform:rotate(-12deg)}
+.art-label{position:absolute;bottom:20px;background:#fff8e7;color:#3b4c30;padding:9px 14px;border-radius:30px;font-size:.8rem;font-weight:900}
+main{max-width:1120px;margin:auto;padding:42px 22px 70px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:22px}
+h2{font-size:1.8rem;margin:0 0 6px}.sub{color:var(--muted);margin:0}
+.tools{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}
+.tools input{flex:1;min-width:200px}.field{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 5px 18px #30220d08}
+.product-art{height:175px;display:grid;place-items:center;background:linear-gradient(135deg,#f5e7c9,#e6c58c);font-size:5rem}
+.card-body{padding:16px}.tag{font-size:.7rem;color:var(--green2);font-weight:900;text-transform:uppercase;letter-spacing:.1em}
+.card h3{margin:7px 0 5px}.desc{color:var(--muted);font-size:.9rem;line-height:1.5;min-height:40px}
+.price-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px}.price{font-weight:900;color:var(--green);font-size:1.08rem}
+.add{background:var(--green);color:white;padding:10px 13px;border-radius:9px;font-weight:800}.add:hover{background:var(--green2)}
+.info{margin-top:36px;background:#f2ead9;padding:23px;border-radius:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.info strong{display:block;margin-bottom:5px}.info span{font-size:.88rem;color:var(--muted)}
+footer{background:#1c3828;color:#dce8dc;text-align:center;padding:25px;font-size:.88rem}
+.overlay{position:fixed;inset:0;background:#1119;z-index:10;display:none;align-items:center;justify-content:center;padding:15px}
+.modal{background:white;width:min(570px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0004}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal h2{font-size:1.4rem}
+.close{background:#f0eee8;border-radius:8px;padding:7px 11px}.cart-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:8px}.qty button{background:#eee;border-radius:6px;padding:4px 9px}
+.total{display:flex;justify-content:space-between;font-weight:900;font-size:1.15rem;padding:17px 0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form-grid .full{grid-column:1/-1}
+.primary{background:var(--green);color:white;padding:12px 16px;border-radius:10px;font-weight:900;width:100%}
+.secondary{background:#eee9df;color:var(--ink);padding:10px 13px;border-radius:9px;font-weight:800}
+.admin-list{display:flex;flex-direction:column;gap:8px;margin-top:15px}.admin-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;background:#f7f5ef;border-radius:9px}
+.admin-item button{padding:7px 9px;border-radius:7px;background:#e8e2d6}
+.empty{text-align:center;padding:35px;color:var(--muted);background:white;border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
+@media(max-width:760px){.hero-inner{grid-template-columns:1fr;padding-top:45px}.hero-art{min-height:210px}.grid{grid-template-columns:repeat(2,1fr)}.info{grid-template-columns:1fr}.nav{padding:13px 15px}.nav-actions button{padding:8px}.brand{font-size:1rem}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.product-art{height:155px}.hero-inner{padding-left:18px;padding-right:18px}main{padding-left:16px;padding-right:16px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <div class="brand">TITO JAYA <span>KERIPIK</span></div>
+  <div class="nav-actions">
+    <button onclick="openAdmin()">Admin</button>
+    <button class="pill" onclick="openCart()">🛒 Keranjang <span id="cartCount">0</span></button>
+  </div>
+</div></header>
+<section class="hero"><div class="hero-inner">
+  <div><div class="eyebrow">Renyah • Gurih • Berkualitas</div>
+    <h1>Teman santai, rasa yang bikin nagih.</h1>
+    <p>Nikmati aneka keripik pilihan dari TITO JAYA KERIPIK. Cocok untuk camilan keluarga, teman bekerja, atau oleh-oleh.</p>
+    <button class="cta" onclick="document.getElementById('produk').scrollIntoView({behavior:'smooth'})">Lihat Produk →</button>
+  </div>
+  <div class="hero-art"><div class="chip-stack">🥔</div><div class="art-label">Camilan Lokal, Rasa Maksimal</div></div>
+</div></section>
+<main>
+  <section id="produk">
+    <div class="section-head"><div><h2>Produk Pilihan</h2><p class="sub">Pilih camilan favoritmu.</p></div></div>
+    <div class="tools"><input class="field" id="search" placeholder="Cari keripik..." oninput="renderProducts()"></div>
+    <div class="grid" id="productGrid"></div>
+  </section>
+  <section class="info">
+    <div><strong>🌿 Pilihan Lokal</strong><span>Mendukung usaha dan produk lokal.</span></div>
+    <div><strong>📦 Pesan Praktis</strong><span>Pemesanan mudah melalui WhatsApp.</span></div>
+    <div><strong>💛 Untuk Segala Suasana</strong><span>Camilan untuk keluarga dan teman.</span></div>
+  </section>
+</main>
+<footer>© <span id="year"></span> TITO JAYA KERIPIK · Terima kasih sudah mendukung UMKM lokal.</footer>
+
+<div class="overlay" id="cartOverlay" onclick="outsideClose(event,'cartOverlay')"><div class="modal">
+  <div class="modal-head"><h2>Keranjang Belanja</h2><button class="close" onclick="closeModal('cartOverlay')">✕</button></div>
+  <div id="cartItems"></div><div class="total"><span>Total</span><span id="cartTotal">Rp0</span></div>
+  <h3>Data Pemesan</h3>
+  <div class="form-grid">
+    <input class="field full" id="buyerName" placeholder="Nama lengkap">
+    <input class="field" id="buyerPhone" placeholder="Nomor HP">
+    <select class="field" id="delivery"><option>Ambil di toko</option><option>Kurir / ekspedisi</option></select>
+    <textarea class="field full" id="buyerAddress" rows="2" placeholder="Alamat lengkap (jika dikirim)"></textarea>
+    <textarea class="field full" id="buyerNote" rows="2" placeholder="Catatan pesanan (opsional)"></textarea>
+  </div>
+  <p style="font-size:.82rem;color:#777">Pesanan akan dikirim ke WhatsApp toko untuk konfirmasi. Ongkir dan pembayaran dikonfirmasi oleh penjual.</p>
+  <button class="primary" onclick="checkout()">Pesan via WhatsApp</button>
+</div></div>
+
+<div class="overlay" id="adminOverlay" onclick="outsideClose(event,'adminOverlay')"><div class="modal">
+  <div class="modal-head"><h2>Kelola Produk</h2><button class="close" onclick="closeModal('adminOverlay')">✕</button></div>
+  <p style="font-size:.85rem;color:#777">Mode demo: perubahan produk tersimpan di browser/perangkat ini saja. Belum dilindungi login admin.</p>
+  <div class="form-grid">
+    <input class="field" id="pName" placeholder="Nama produk">
+    <input class="field" id="pPrice" type="number" min="0" placeholder="Harga (angka)">
+    <input class="field" id="pWeight" placeholder="Berat / ukuran, contoh 100 gram">
+    <input class="field" id="pEmoji" placeholder="Emoji, contoh 🥔" value="🥔">
+    <textarea class="field full" id="pDesc" rows="2" placeholder="Deskripsi produk"></textarea>
+    <button class="primary full" onclick="saveProduct()">Tambah Produk</button>
+  </div>
+  <div class="admin-list" id="adminList"></div>
+</div></div>
+<script>
+const WA_NUMBER = "6281992370928"; // GANTI dengan nomor WhatsApp toko, format 62xxxxxxxxxx
+const defaults = [
+ {id:1,name:"Keripik Singkong Original",price:15000,weight:"100 gram",emoji:"🥔",desc:"Keripik singkong renyah dengan rasa gurih klasik."},
+ {id:2,name:"Keripik Pisang",price:18000,weight:"150 gram",emoji:"🍌",desc:"Camilan pisang renyah untuk teman santai."},
+ {id:3,name:"Keripik Pedas",price:17000,weight:"100 gram",emoji:"🌶️",desc:"Sensasi pedas dan gurih dalam setiap gigitan."}
+];
+let products = JSON.parse(localStorage.getItem("titoProducts") || "null") || defaults;
+let cart = {};
+function rupiah(n){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n)}
+function saveData(){localStorage.setItem("titoProducts",JSON.stringify(products))}
+function renderProducts(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const shown=products.filter(p=>p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q));
+ document.getElementById("productGrid").innerHTML=shown.length?shown.map(p=>`
+ <article class="card"><div class="product-art">${escapeHtml(p.emoji||"🥔")}</div><div class="card-body">
+ <div class="tag">${escapeHtml(p.weight||"Camilan pilihan")}</div><h3>${escapeHtml(p.name)}</h3><div class="desc">${escapeHtml(p.desc||"Keripik pilihan dari TITO JAYA KERIPIK.")}</div>
+ <div class="price-row"><span class="price">${rupiah(p.price)}</span><button class="add" onclick="addToCart(${p.id})">+ Tambah</button></div></div></article>`).join(""):'<div class="empty">Produk tidak ditemukan.</div>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addToCart(id){cart[id]=(cart[id]||0)+1;updateCart();openCart()}
+function updateCart(){
+ const count=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("cartCount").textContent=count;
+ const entries=Object.entries(cart).filter(([id,qty])=>qty>0);
+ document.getElementById("cartItems").innerHTML=entries.length?entries.map(([id,qty])=>{const p=products.find(x=>x.id==id);if(!p)return "";return `<div class="cart-line"><div><strong>${escapeHtml(p.name)}</strong><br><small>${rupiah(p.price)} × ${qty}</small></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button>${qty}<button onclick="changeQty(${id},1)">+</button></div></div>`}).join(""):'<div class="empty">Keranjang masih kosong. Yuk pilih keripik favoritmu!</div>';
+ document.getElementById("cartTotal").textContent=rupiah(total());
+}
+function total(){return Object.entries(cart).reduce((sum,[id,qty])=>{const p=products.find(x=>x.id==id);return sum+(p?p.price*qty:0)},0)}
+function changeQty(id,n){cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];updateCart()}
+function openCart(){updateCart();document.getElementById("cartOverlay").style.display="flex"}
+function openAdmin(){renderAdmin();document.getElementById("adminOverlay").style.display="flex"}
+function closeModal(id){document.getElementById(id).style.display="none"}
+function outsideClose(e,id){if(e.target.id===id)closeModal(id)}
+function checkout(){
+ const items=Object.entries(cart).filter(([id,qty])=>qty>0);
+ if(!items.length){alert("Keranjang masih kosong.");return}
+ const name=document.getElementById("buyerName").value.trim(),phone=document.getElementById("buyerPhone").value.trim();
+ if(!name||!phone){alert("Mohon isi nama dan nomor HP.");return}
+ if(WA_NUMBER==="6281234567890"){alert("Penjual perlu mengganti nomor WhatsApp toko pada bagian WA_NUMBER di kode website sebelum menerima pesanan.");return}
+ const delivery=document.getElementById("delivery").value,address=document.getElementById("buyerAddress").value.trim(),note=document.getElementById("buyerNote").value.trim();
+ let msg=`Halo TITO JAYA KERIPIK, saya ingin memesan:%0A%0A`;
+ items.forEach(([id,qty])=>{const p=products.find(x=>x.id==id);if(p)msg+=`- ${p.name} (${p.weight}) x${qty}: ${rupiah(p.price*qty)}%0A`});
+ msg+=`%0ATotal produk: ${rupiah(total())}%0ANama: ${name}%0ANo. HP: ${phone}%0AMetode: ${delivery}%0AAlamat: ${address||"-"}%0ACatatan: ${note||"-"}%0A%0AMohon konfirmasi ketersediaan, ongkir, dan cara pembayaran.`;
+ window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(decodeURIComponent(msg))}`,"_blank");
+}
+function saveProduct(){
+ const name=document.getElementById("pName").value.trim(),price=Number(document.getElementById("pPrice").value);
+ if(!name||!price||price<1){alert("Isi nama produk dan harga yang benar.");return}
+ products.push({id:Date.now(),name,price,weight:document.getElementById("pWeight").value.trim(),emoji:document.getElementById("pEmoji").value.trim()||"🥔",desc:document.getElementById("pDesc").value.trim()});
+ saveData();renderProducts();renderAdmin();
+ ["pName","pPrice","pWeight","pDesc"].forEach(id=>document.getElementById(id).value="");document.getElementById("pEmoji").value="🥔";
+}
+function deleteProduct(id){if(confirm("Hapus produk ini?")){products=products.filter(p=>p.id!==id);delete cart[id];saveData();renderProducts();renderAdmin();updateCart()}}
+function renderAdmin(){document.getElementById("adminList").innerHTML=products.map(p=>`<div class="admin-item"><span><strong>${escapeHtml(p.name)}</strong><br><small>${rupiah(p.price)}</small></span><button onclick="deleteProduct(${p.id})">Hapus</button></div>`).join("")||"<p>Belum ada produk.</p>"}
+document.getElementById("year").textContent=new Date().getFullYear();
+renderProducts();updateCart();
+</script>
+</body></html>
