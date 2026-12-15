@@ -71,7 +71,7 @@ footer{background:#1c3828;color:#dce8dc;text-align:center;padding:25px;font-size
 <main>
   <section id="produk">
     <div class="section-head"><div><h2>Produk Pilihan</h2><p class="sub">Pilih camilan favoritmu.</p></div></div>
-    <div class="tools"><input class="field" id="search" placeholder="Cari keripik..." oninput="loadProducts()"></div>
+    <div class="tools"><input class="field" id="search" placeholder="Cari keripik..." oninput="renderProducts()"></div>
     <div class="grid" id="productGrid"></div>
   </section>
   <section class="info">
@@ -112,7 +112,320 @@ footer{background:#1c3828;color:#dce8dc;text-align:center;padding:25px;font-size
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const WA_NUMBER = "6281992370928"; // GANTI dengan nomor WhatsApp toko, format 62xxxxxxxxxx
+
+const WA_NUMBER = "6281992370928";
+
+const SUPABASE_URL = "https://fsbxmqliuucfegauipku.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DnbCIO1u0_Cv7IphnX5nzA_SFyWG2hu";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let products = [];
+let cart = {};
+
+function rupiah(n) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(n);
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+// MENGAMBIL PRODUK DARI SUPABASE
+async function loadProducts() {
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    document.getElementById("productGrid").innerHTML =
+      '<div class="empty">Gagal mengambil produk. Periksa izin database Supabase.</div>';
+    return;
+  }
+
+  products = data.map(p => ({
+    id: p.id,
+    name: p.name,
+    price: Number(p.price),
+    weight: p.weight || "",
+    emoji: "🍟",
+    desc: p.description || "",
+    stock: p.stock
+  }));
+
+  // Hapus produk dari keranjang jika sudah tidak aktif
+  Object.keys(cart).forEach(id => {
+    if (!products.some(p => p.id === id)) {
+      delete cart[id];
+    }
+  });
+
+  renderProducts();
+  updateCart();
+}
+
+// MENAMPILKAN PRODUK
+function renderProducts() {
+  const q = document.getElementById("search").value.toLowerCase();
+
+  const shown = products.filter(p =>
+    p.name.toLowerCase().includes(q) ||
+    p.desc.toLowerCase().includes(q)
+  );
+
+  document.getElementById("productGrid").innerHTML =
+    shown.length
+      ? shown.map(p => `
+        <article class="card">
+          <div class="product-art">${escapeHtml(p.emoji)}</div>
+          <div class="card-body">
+            <div class="tag">${escapeHtml(p.weight || "Camilan pilihan")}</div>
+            <h3>${escapeHtml(p.name)}</h3>
+            <div class="desc">${escapeHtml(p.desc)}</div>
+            <div class="price-row">
+              <span class="price">${rupiah(p.price)}</span>
+              <button class="add" onclick="addToCart('${p.id}')">
+                + Tambah
+              </button>
+            </div>
+            <small>Stok: ${p.stock}</small>
+          </div>
+        </article>
+      `).join("")
+      : '<div class="empty">Produk tidak ditemukan.</div>';
+}
+
+// KERANJANG
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+
+  if ((cart[id] || 0) >= p.stock) {
+    alert("Stok produk tidak mencukupi.");
+    return;
+  }
+
+  cart[id] = (cart[id] || 0) + 1;
+  updateCart();
+  openCart();
+}
+
+function updateCart() {
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+  document.getElementById("cartCount").textContent = count;
+
+  const entries = Object.entries(cart).filter(([id, qty]) => qty > 0);
+
+  document.getElementById("cartItems").innerHTML =
+    entries.length
+      ? entries.map(([id, qty]) => {
+          const p = products.find(x => x.id === id);
+          if (!p) return "";
+
+          return `
+            <div class="cart-line">
+              <div>
+                <strong>${escapeHtml(p.name)}</strong><br>
+                <small>${rupiah(p.price)} × ${qty}</small>
+              </div>
+              <div class="qty">
+                <button onclick="changeQty('${id}',-1)">−</button>
+                ${qty}
+                <button onclick="changeQty('${id}',1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join("")
+      : '<div class="empty">Keranjang masih kosong. Yuk pilih keripik favoritmu!</div>';
+
+  document.getElementById("cartTotal").textContent = rupiah(total());
+}
+
+function total() {
+  return Object.entries(cart).reduce((sum, [id, qty]) => {
+    const p = products.find(x => x.id === id);
+    return sum + (p ? p.price * qty : 0);
+  }, 0);
+}
+
+function changeQty(id, n) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+
+  const nextQty = (cart[id] || 0) + n;
+
+  if (nextQty > p.stock) {
+    alert("Stok produk tidak mencukupi.");
+    return;
+  }
+
+  if (nextQty <= 0) {
+    delete cart[id];
+  } else {
+    cart[id] = nextQty;
+  }
+
+  updateCart();
+}
+
+function openCart() {
+  updateCart();
+  document.getElementById("cartOverlay").style.display = "flex";
+}
+
+function openAdmin() {
+  renderAdmin();
+  document.getElementById("adminOverlay").style.display = "flex";
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = "none";
+}
+
+function outsideClose(e, id) {
+  if (e.target.id === id) closeModal(id);
+}
+
+// PESANAN WHATSAPP
+function checkout() {
+  const items = Object.entries(cart).filter(([id, qty]) => qty > 0);
+
+  if (!items.length) {
+    alert("Keranjang masih kosong.");
+    return;
+  }
+
+  const name = document.getElementById("buyerName").value.trim();
+  const phone = document.getElementById("buyerPhone").value.trim();
+
+  if (!name || !phone) {
+    alert("Mohon isi nama dan nomor HP.");
+    return;
+  }
+
+  const delivery = document.getElementById("delivery").value;
+  const address = document.getElementById("buyerAddress").value.trim();
+  const note = document.getElementById("buyerNote").value.trim();
+
+  let msg = "Halo TITO JAYA KERIPIK, saya ingin memesan:\n\n";
+
+  items.forEach(([id, qty]) => {
+    const p = products.find(x => x.id === id);
+    if (p) {
+      msg += `- ${p.name} (${p.weight}) x${qty}: ${rupiah(p.price * qty)}\n`;
+    }
+  });
+
+  msg += `\nTotal produk: ${rupiah(total())}`;
+  msg += `\nNama: ${name}`;
+  msg += `\nNo. HP: ${phone}`;
+  msg += `\nMetode: ${delivery}`;
+  msg += `\nAlamat: ${address || "-"}`;
+  msg += `\nCatatan: ${note || "-"}`;
+  msg += "\n\nMohon konfirmasi ketersediaan, ongkir, dan cara pembayaran.";
+
+  window.open(
+    `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,
+    "_blank"
+  );
+}
+
+// TAMBAH PRODUK KE SUPABASE
+async function saveProduct() {
+  const name = document.getElementById("pName").value.trim();
+  const price = Number(document.getElementById("pPrice").value);
+  const weight = document.getElementById("pWeight").value.trim();
+  const description = document.getElementById("pDesc").value.trim();
+
+  if (!name || !price || price < 1) {
+    alert("Isi nama produk dan harga yang benar.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("products")
+    .insert([{
+      name,
+      price,
+      weight,
+      description,
+      stock: 10,
+      is_active: true
+    }]);
+
+  if (error) {
+    alert("Gagal menambahkan produk: " + error.message);
+    return;
+  }
+
+  alert("Produk berhasil ditambahkan!");
+
+  ["pName", "pPrice", "pWeight", "pDesc"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
+  document.getElementById("pEmoji").value = "🥔";
+
+  await loadProducts();
+  renderAdmin();
+}
+
+// MENONAKTIFKAN PRODUK DI SUPABASE
+async function deleteProduct(id) {
+  if (!confirm("Yakin ingin menonaktifkan produk ini?")) return;
+
+  const { error } = await supabaseClient
+    .from("products")
+    .update({ is_active: false })
+    .eq("id", id);
+
+  if (error) {
+    alert("Gagal menonaktifkan produk: " + error.message);
+    return;
+  }
+
+  delete cart[id];
+
+  alert("Produk berhasil dinonaktifkan!");
+
+  await loadProducts();
+  renderAdmin();
+}
+
+// DAFTAR PRODUK ADMIN
+function renderAdmin() {
+  document.getElementById("adminList").innerHTML =
+    products.map(p => `
+      <div class="admin-item">
+        <span>
+          <strong>${escapeHtml(p.name)}</strong><br>
+          <small>${rupiah(p.price)} · Stok ${p.stock}</small>
+        </span>
+        <button onclick="deleteProduct('${p.id}')">Hapus</button>
+      </div>
+    `).join("") || "<p>Belum ada produk.</p>";
+}
+
+// MULAI WEBSITE
+document.getElementById("year").textContent = new Date().getFullYear();
+loadProducts();
+
 const defaults = [
  {id:1,name:"Keripik Singkong Original",price:15000,weight:"100 gram",emoji:"🥔",desc:"Keripik singkong renyah dengan rasa gurih klasik."},
  {id:2,name:"Keripik Pisang",price:18000,weight:"150 gram",emoji:"🍌",desc:"Camilan pisang renyah untuk teman santai."},
@@ -130,7 +443,34 @@ const supabaseClient = window.supabase.createClient(
 let products = [];
 let cart = {};
 function rupiah(n){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n)}
-async function loadProducts() {
+
+saveProduct() {
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert("Gagal mengambil produk: " + error.message);
+    return;
+  }
+
+  products = data.map(p => ({
+    id: p.id,
+    name: p.name,
+    price: Number(p.price),
+    weight: p.weight || "",
+    emoji: "🍟",
+    desc: p.description || "",
+    image_url: p.image_url || "",
+    stock: p.stock
+  }));
+
+  renderProducts();
+  updateCart();
+}
+ {
   const { data, error } = await supabaseClient
     .from("products")
     .select("*")
