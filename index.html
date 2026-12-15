@@ -132,7 +132,17 @@ footer{background:#1c3828;color:#dce8dc;text-align:center;padding:25px;font-size
         <input class="field" id="pWeight"
           placeholder="Berat / ukuran, contoh 100 gram">
         <input class="field" id="pEmoji"
-          placeholder="Emoji, contoh 🥔" value="🥔">
+  placeholder="Emoji, contoh 🥔" value="🥔">
+
+<label class="field full">
+  Foto Produk
+  <input
+    type="file"
+    id="pImage"
+    accept="image/*"
+    style="margin-top:10px"
+  >
+</label>
         <textarea class="field full" id="pDesc" rows="2"
           placeholder="Deskripsi produk"></textarea>
         <button class="primary full" onclick="saveProduct()">
