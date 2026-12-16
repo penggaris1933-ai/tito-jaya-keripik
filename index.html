@@ -994,7 +994,8 @@ function addTitoChatMessage(message, sender) {
   messages.scrollTop = messages.scrollHeight;
 }
 
-function sendTitoMessage() {
+
+async function sendTitoMessage() {
   const input = document.getElementById("titoChatInput");
   const message = input.value.trim();
 
@@ -1003,11 +1004,57 @@ function sendTitoMessage() {
   addTitoChatMessage(message, "user");
   input.value = "";
 
-  addTitoChatMessage(
-    "Terima kasih sudah menghubungi TITO JAYA KERIPIK! 😊 Koneksi AI sedang disiapkan.",
-    "bot"
-  );
+  const sendButton = document.getElementById("titoChatSend");
+  if (sendButton) sendButton.disabled = true;
+
+  addTitoChatMessage("Sedang mengetik... 😊", "bot");
+
+  const messages = document.getElementById("titoChatMessages");
+  const loadingMessage = messages.lastElementChild;
+
+  try {
+    const response = await fetch(
+      "https://fsbxmqliuucfegauipku.supabase.co/functions/v1/tito-chat",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": "sb_publishable_DnbCIO1u0_Cv7IphnX5nzA_SFyWG2hu",
+          "Authorization": "Bearer sb_publishable_DnbCIO1u0_Cv7IphnX5nzA_SFyWG2hu"
+        },
+        body: JSON.stringify({ message })
+      }
+    );
+
+    const result = await response.json();
+
+    loadingMessage.remove();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Chatbot sedang mengalami gangguan.");
+    }
+
+    addTitoChatMessage(
+      result.reply || "Maaf, saya belum bisa menjawab pertanyaan tersebut.",
+      "bot"
+    );
+
+  } catch (error) {
+    loadingMessage.remove();
+
+    addTitoChatMessage(
+      "Maaf, koneksi asisten sedang terganggu. Silakan coba lagi. 🙏",
+      "bot"
+    );
+
+    console.error("Tito Chat Error:", error);
+
+  } finally {
+    if (sendButton) sendButton.disabled = false;
+  }
 }
+
+  
 // MULAI WEBSITE
 document.getElementById("year").textContent = new Date().getFullYear();
 loadProducts();
