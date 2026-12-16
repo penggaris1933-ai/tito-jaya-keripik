@@ -5,14 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TITO JAYA KERIPIK — Toko Keripik</title>
 <style>
-:root{--green:#244b35;--green2:#386747;--cream:#fff9ed;--gold:#e9b85b;--ink:#242820;--muted:#6d746a;--line:#e9e3d7}
+:root{--green:#718b75;
+  --green2:#8da58e;
+  --cream:#faf9f6;
+  --gold:#d6c5a1;
+  --ink:#303832;
+  --muted:#7b817b;
+  --line:#e9e8e2;
+}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--cream);color:var(--ink)}
 button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
-header{background:var(--green);color:white;position:sticky;top:0;z-index:5;box-shadow:0 3px 15px #14271922}
+header{background:#ffffff;
+  color:var(--ink);
+  position:sticky;
+  top:0;
+  z-index:5;
+  box-shadow:0 3px 15px #00000008;
+  border-bottom:1px solid var(--line);
+}
 .nav{max-width:1120px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px}
 .brand{font-size:1.18rem;font-weight:900;letter-spacing:.04em}.brand span{color:var(--gold)}
-.nav-actions{display:flex;gap:9px;align-items:center}.nav button{background:transparent;color:white;padding:9px 12px;border-radius:9px}.nav button:hover{background:#ffffff18}
-.pill{background:var(--gold)!important;color:#2d321f!important;font-weight:800}
+
+.nav-actions{
+  display:flex;
+  gap:9px;
+  align-items:center;
+}
+
+.nav button{
+  background:transparent;
+  color:#344b3b;
+  padding:10px 14px;
+  border-radius:10px;
+  font-weight:600;
+  transition:all .2s ease;
+}
+.pill{
+  background:var(--gold)!important;
+  color:#2d321f!important;
+  font-weight:800;
+}
+.nav-actions{
+  display:flex;
+  gap:9px;
+  align-items:center;
+}
+
+.nav button{
+  background:transparent;
+  color:#344b3b;
+  padding:10px 14px;
+  border-radius:10px;
+  font-weight:600;
+  transition:all .2s ease;
+}
+
+.nav button:hover{
+  background:#edf2ec;
+  color:#52765a;
+}
+
+.pill{
+  background:var(--gold)!important;
+  color:#2d321f!important;
+  font-weight:800;
+}
 .hero{background:linear-gradient(120deg,#1e432e,#426d48);color:white;overflow:hidden}
 .hero-inner{max-width:1120px;margin:auto;padding:64px 22px 58px;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:35px}
 .eyebrow{color:#f1cb7b;font-size:.78rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
@@ -39,7 +96,6 @@ h2{font-size:1.8rem;margin:0 0 6px}.sub{color:var(--muted);margin:0}
   border-radius: 12px;
   padding: 12px;
 }
-
 .product-art img {
   width: 100%;
   height: 100%;
