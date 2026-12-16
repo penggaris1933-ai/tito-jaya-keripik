@@ -242,6 +242,134 @@ footer{
   .brand{font-size:1rem}
 }
 @media(max-width:480px){.grid{grid-template-columns:1fr}.product-art{height:260px}.hero-inner{padding-left:18px;padding-right:18px}main{padding-left:16px;padding-right:16px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+  
+/* CHATBOT TITO JAYA */
+#titoChatButton {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #718b75;
+  color: white;
+  font-size: 27px;
+  box-shadow: 0 5px 20px #0003;
+  z-index: 20;
+}
+
+#titoChatButton:hover {
+  background: #526b56;
+  transform: translateY(-3px);
+}
+
+#titoChatBox {
+  display: none;
+  position: fixed;
+  right: 22px;
+  bottom: 95px;
+  width: min(360px, calc(100vw - 30px));
+  height: 470px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 8px 35px #0003;
+  z-index: 20;
+  overflow: hidden;
+  flex-direction: column;
+  border: 1px solid #e9e8e2;
+}
+
+.tito-chat-header {
+  background: #718b75;
+  color: white;
+  padding: 17px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tito-chat-header strong {
+  font-size: 15px;
+}
+
+.tito-chat-header small {
+  display: block;
+  margin-top: 4px;
+  opacity: .85;
+}
+
+.tito-chat-close {
+  background: transparent;
+  color: white;
+  font-size: 22px;
+}
+
+#titoChatMessages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  background: #faf9f6;
+}
+
+.tito-chat-message {
+  padding: 11px 13px;
+  border-radius: 13px;
+  margin-bottom: 11px;
+  max-width: 88%;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.tito-chat-bot {
+  background: white;
+  border: 1px solid #e9e8e2;
+  margin-right: auto;
+}
+
+.tito-chat-user {
+  background: #e5eee5;
+  margin-left: auto;
+}
+
+.tito-chat-footer {
+  display: flex;
+  padding: 12px;
+  gap: 8px;
+  border-top: 1px solid #eee;
+}
+
+#titoChatInput {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #e9e8e2;
+  border-radius: 20px;
+  padding: 11px 13px;
+  outline: none;
+}
+
+#titoChatSend {
+  background: #718b75;
+  color: white;
+  padding: 0 15px;
+  border-radius: 50%;
+  font-size: 19px;
+}
+
+@media(max-width:480px) {
+  #titoChatButton {
+    right: 16px;
+    bottom: 18px;
+  }
+
+  #titoChatBox {
+    right: 10px;
+    bottom: 88px;
+    height: min(470px, 70vh);
+    width: calc(100vw - 20px);
+  }
+}
+
 </style>
 </head>
 <body>
@@ -319,7 +447,38 @@ footer{
   <p style="font-size:.82rem;color:#777">Pesanan akan dikirim ke WhatsApp toko untuk konfirmasi. Ongkir dan pembayaran dikonfirmasi oleh penjual.</p>
   <button class="primary" onclick="checkout()">Pesan via WhatsApp</button>
 </div></div>
+  <!-- CHATBOT TITO JAYA -->
+<button id="titoChatButton" onclick="toggleTitoChat()"
+  aria-label="Buka chatbot">
+  💬
+</button>
 
+<div id="titoChatBox">
+  <div class="tito-chat-header">
+    <div>
+      <strong>Asisten TITO JAYA</strong>
+      <small>Asisten pelanggan</small>
+    </div>
+    <button class="tito-chat-close"
+      onclick="toggleTitoChat()">×</button>
+  </div>
+
+  <div id="titoChatMessages">
+    <div class="tito-chat-message tito-chat-bot">
+      Halo! 👋 Selamat datang di TITO JAYA KERIPIK.
+      Ada yang bisa kami bantu?
+    </div>
+  </div>
+
+  <div class="tito-chat-footer">
+    <input id="titoChatInput"
+      placeholder="Tulis pertanyaan..."
+      onkeydown="if(event.key==='Enter') sendTitoMessage()">
+
+    <button id="titoChatSend"
+      onclick="sendTitoMessage()">➤</button>
+  </div>
+</div>
 
 <div class="overlay" id="adminOverlay" onclick="outsideClose(event,'adminOverlay')">
   <div class="modal">
@@ -812,7 +971,43 @@ function renderAdmin() {
       </div>
     `).join("") || "<p>Belum ada produk.</p>";
 }
+// CHATBOT TITO JAYA
 
+function toggleTitoChat() {
+  const chat = document.getElementById("titoChatBox");
+
+  chat.style.display =
+    chat.style.display === "flex" ? "none" : "flex";
+}
+
+function addTitoChatMessage(message, sender) {
+  const messages = document.getElementById("titoChatMessages");
+
+  const bubble = document.createElement("div");
+  bubble.className =
+    "tito-chat-message " +
+    (sender === "user" ? "tito-chat-user" : "tito-chat-bot");
+
+  bubble.textContent = message;
+
+  messages.appendChild(bubble);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function sendTitoMessage() {
+  const input = document.getElementById("titoChatInput");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  addTitoChatMessage(message, "user");
+  input.value = "";
+
+  addTitoChatMessage(
+    "Terima kasih sudah menghubungi TITO JAYA KERIPIK! 😊 Koneksi AI sedang disiapkan.",
+    "bot"
+  );
+}
 // MULAI WEBSITE
 document.getElementById("year").textContent = new Date().getFullYear();
 loadProducts();
