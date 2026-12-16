@@ -40,25 +40,6 @@ header{background:#ffffff;
   font-weight:600;
   transition:all .2s ease;
 }
-.pill{
-  background:var(--gold)!important;
-  color:#2d321f!important;
-  font-weight:800;
-}
-.nav-actions{
-  display:flex;
-  gap:9px;
-  align-items:center;
-}
-
-.nav button{
-  background:transparent;
-  color:#344b3b;
-  padding:10px 14px;
-  border-radius:10px;
-  font-weight:600;
-  transition:all .2s ease;
-}
 
 .nav button:hover{
   background:#edf2ec;
@@ -70,12 +51,25 @@ header{background:#ffffff;
   color:#2d321f!important;
   font-weight:800;
 }
-.hero{background:linear-gradient(120deg,#1e432e,#426d48);color:white;overflow:hidden}
+
+.hero{
+  background:linear-gradient(135deg,#f4f5ef,#e8eee7);
+  color:var(--ink);
+  overflow:hidden;
+}
 .hero-inner{max-width:1120px;margin:auto;padding:64px 22px 58px;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:35px}
-.eyebrow{color:#f1cb7b;font-size:.78rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.eyebrow{color:#718b75;font-size:.78rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
 h1{font-size:clamp(2.4rem,5vw,4.6rem);line-height:1.02;margin:14px 0 18px;max-width:650px}
-.hero p{color:#e1eadf;line-height:1.7;max-width:540px}.cta{background:var(--gold);color:#2c351f;padding:13px 19px;border-radius:10px;font-weight:900;margin-top:10px}
-.hero-art{min-height:280px;border-radius:28px;background:radial-gradient(circle at 50% 40%,#f9d78d 0 10%,#b97a32 11% 18%,transparent 19%),linear-gradient(145deg,#dba85a,#8b4b22);display:grid;place-items:center;box-shadow:inset 0 0 0 10px #ffffff18;position:relative}
+.hero p{color:#68736a;line-height:1.7;max-width:540px}.cta{background:var(--gold);color:#2c351f;padding:13px 19px;border-radius:10px;font-weight:900;margin-top:10px}
+.hero-art{
+  min-height:280px;
+  border-radius:28px;
+  background:linear-gradient(135deg,#e5ebe2,#d5dfd3);
+  display:grid;
+  place-items:center;
+  box-shadow:0 12px 30px #30383212;
+  position:relative;
+}
 .chip-stack{font-size:7rem;filter:drop-shadow(0 18px 12px #44220b66);transform:rotate(-12deg)}
 .art-label{position:absolute;bottom:20px;background:#fff8e7;color:#3b4c30;padding:9px 14px;border-radius:30px;font-size:.8rem;font-weight:900}
 main{max-width:1120px;margin:auto;padding:42px 22px 70px}
