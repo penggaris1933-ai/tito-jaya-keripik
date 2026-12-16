@@ -30,13 +30,14 @@ h2{font-size:1.8rem;margin:0 0 6px}.sub{color:var(--muted);margin:0}
 .card{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 5px 18px #30220d08}
 .product-art {
   width: 100%;
-  height: 175px;
+  height: 300px;
   overflow: hidden;
   display: grid;
   place-items: center;
   background: linear-gradient(135deg,#f5e7c9,#e6c58c);
   font-size: 5rem;
   border-radius: 12px;
+  padding: 12px;
 }
 
 .product-art img {
@@ -65,7 +66,7 @@ footer{background:#1c3828;color:#dce8dc;text-align:center;padding:25px;font-size
 .admin-item button{padding:7px 9px;border-radius:7px;background:#e8e2d6}
 .empty{text-align:center;padding:35px;color:var(--muted);background:white;border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
 @media(max-width:760px){.hero-inner{grid-template-columns:1fr;padding-top:45px}.hero-art{min-height:210px}.grid{grid-template-columns:repeat(2,1fr)}.info{grid-template-columns:1fr}.nav{padding:13px 15px}.nav-actions button{padding:8px}.brand{font-size:1rem}}
-@media(max-width:480px){.grid{grid-template-columns:1fr}.product-art{height:155px}.hero-inner{padding-left:18px;padding-right:18px}main{padding-left:16px;padding-right:16px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.product-art{height:260px}.hero-inner{padding-left:18px;padding-right:18px}main{padding-left:16px;padding-right:16px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -257,7 +258,7 @@ function renderProducts() {
         <article class="card">
           <div class="product-art">
   ${p.image_url
-    ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" style="width:100%;height:100%;object-fit:cover">`
+    ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" style="width:100%;height:100%;object-fit: contain;">`
     : escapeHtml(p.emoji)}
 </div>
           <div class="card-body">
