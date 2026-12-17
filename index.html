@@ -198,6 +198,32 @@ h2{font-size:1.8rem;margin:0 0 6px}.sub{color:var(--muted);margin:0}
   margin-bottom:9px;
   letter-spacing:.04em;
 }
+.qris-box{
+  max-width:500px;
+  margin:35px auto;
+  padding:25px;
+  text-align:center;
+  background:#ffffff;
+  border:1px solid #e8ebe5;
+  border-radius:20px;
+  box-shadow:0 5px 20px #3038320a;
+}
+
+.qris-box h3{
+  color:#526b56;
+  margin-top:0;
+}
+
+.qris-box p{
+  color:#68736a;
+  line-height:1.6;
+}
+
+.qris-box img{
+  display:block;
+  margin:20px auto;
+  border-radius:10px;
+}
 footer{
   background:#ffffff;
   color:#7b817b;
@@ -1059,5 +1085,15 @@ async function sendTitoMessage() {
 document.getElementById("year").textContent = new Date().getFullYear();
 loadProducts();
 </script>
+<div class="qris-box">
+  <h3>Pembayaran QRIS Mandiri</h3>
+  <p>Silakan scan QRIS berikut untuk melakukan pembayaran.</p>
+
+  <img src="qris-mandiri.jpg"
+       alt="QRIS Pembayaran TITO JAYA KERIPIK"
+       style="width:250px; max-width:100%;">
+
+  <p>Pastikan nominal pembayaran sesuai dengan total pesanan.</p>
+</div>
 </body>
 </html>
