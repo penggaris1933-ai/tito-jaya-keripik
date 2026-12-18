@@ -591,6 +591,8 @@ footer{
           placeholder="Harga (angka)">
         <input class="field" id="pWeight"
           placeholder="Berat / ukuran, contoh 100 gram">
+        <input class="field" id="pStock" type="number" min="0" step="1"
+          value="10" placeholder="Jumlah stok">
         <input class="field" id="pEmoji"
   placeholder="Emoji, contoh 🥔" value="🥔">
 
@@ -672,7 +674,7 @@ async function loadProducts() {
   emoji: "🍟",
   image_url: p.image_url || "",
   desc: p.description || "",
-  stock: p.stock
+  stock: Number(p.stock ?? 0)
 }));
 
   // Hapus produk dari keranjang jika sudah tidak aktif
@@ -713,8 +715,8 @@ function renderProducts() {
             <div class="desc">${escapeHtml(p.desc)}</div>
             <div class="price-row">
               <span class="price">${rupiah(p.price)}</span>
-              <button class="add" onclick="addToCart('${p.id}')">
-                + Tambah
+              <button class="add" onclick="addToCart('${p.id}')" ${p.stock <= 0 ? "disabled" : ""}>
+                ${p.stock <= 0 ? "Stok Habis" : "+ Tambah"}
               </button>
             </div>
             <small>Stok: ${p.stock}</small>
@@ -892,13 +894,8 @@ function outsideClose(e, id) {
   if (e.target.id === id) closeModal(id);
 }
 
-// PESANAN WHATSAPP
-
-
-function sendOrderToWhatsApp() {
-  const items = Object.entries(cart).filter(([id, qty]) => qty > 0);
-
-  if (!items.length) {function checkout(method) {
+// PROSES CHECKOUT
+function checkout(method) {
   const items = Object.entries(cart).filter(([id, qty]) => qty > 0);
 
   if (!items.length) {
@@ -925,7 +922,6 @@ function sendOrderToWhatsApp() {
 
   document.getElementById("qrisPayment").style.display =
     method === "qris" ? "block" : "none";
-
   document.getElementById("tokoPayment").style.display =
     method === "toko" ? "block" : "none";
 
@@ -938,6 +934,12 @@ function sendOrderToWhatsApp() {
 
   target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+// KIRIM PESANAN KE WHATSAPP
+function sendOrderToWhatsApp() {
+  const items = Object.entries(cart).filter(([id, qty]) => qty > 0);
+
+  if (!items.length) {
     alert("Keranjang masih kosong.");
     return;
   }
@@ -948,22 +950,24 @@ function sendOrderToWhatsApp() {
   const address = document.getElementById("buyerAddress").value.trim();
   const note = document.getElementById("buyerNote").value.trim();
 
-  let msg = "Halo TITO JAYA KERIPIK, saya ingin memesan:\n\n";
+  let msg = "Halo TITO JAYA KERIPIK, saya ingin memesan:\\n\\n";
 
   items.forEach(([id, qty]) => {
     const p = products.find(x => x.id === id);
     if (p) {
-      msg += `- ${p.name} (${p.weight}) x${qty}: ${rupiah(p.price * qty)}\n`;
+      msg += `- ${p.name} (${p.weight}) x${qty}: ${rupiah(p.price * qty)}\\n`;
     }
   });
 
-  msg += `\nTotal produk: ${rupiah(total())}`;
-  msg += `\nNama: ${name}`;
-  msg += `\nNo. HP: ${phone}`;
-  msg += `\nMetode: ${delivery}`;
-  msg += `\nAlamat: ${address || "-"}`;
-  msg += `\nCatatan: ${note || "-"}`;
-  msg += "\n\nPembayaran melalui QRIS. Mohon konfirmasi pesanan dan pembayaran.";
+  msg += `\\nTotal produk: ${rupiah(total())}`;
+  msg += `\\nNama: ${name}`;
+  msg += `\\nNo. HP: ${phone}`;
+  msg += `\\nMetode: ${delivery}`;
+  msg += `\\nAlamat: ${address || "-"}`;
+  msg += `\\nCatatan: ${note || "-"}`;
+  msg += selectedPaymentMethod === "qris"
+    ? "\\n\\nPembayaran melalui QRIS. Mohon konfirmasi pesanan dan pembayaran."
+    : "\\n\\nPesanan akan dibayar langsung di toko.";
 
   window.open(
     `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,
@@ -977,11 +981,17 @@ async function saveProduct() {
   const name = document.getElementById("pName").value.trim();
   const price = Number(document.getElementById("pPrice").value);
   const weight = document.getElementById("pWeight").value.trim();
+  const stock = Number(document.getElementById("pStock").value);
   const description = document.getElementById("pDesc").value.trim();
   const imageFile = document.getElementById("pImage").files[0];
 
   if (!name || price <= 0) {
     alert("Isi nama dan harga produk dengan benar.");
+    return;
+  }
+
+  if (!Number.isInteger(stock) || stock < 0) {
+    alert("Jumlah stok harus berupa angka bulat 0 atau lebih.");
     return;
   }
 
@@ -1041,6 +1051,7 @@ async function saveProduct() {
   document.getElementById("pName").value = "";
   document.getElementById("pPrice").value = "";
   document.getElementById("pWeight").value = "";
+  document.getElementById("pStock").value = "10";
   document.getElementById("pDesc").value = "";
   document.getElementById("pImage").value = "";
 
@@ -1048,6 +1059,31 @@ async function saveProduct() {
   renderAdmin();
 }
 
+
+// MENGUBAH STOK PRODUK DARI PANEL ADMIN
+async function updateProductStock(id) {
+  const input = document.getElementById(`stock-${id}`);
+  const stock = Number(input.value);
+
+  if (!Number.isInteger(stock) || stock < 0) {
+    alert("Stok harus berupa angka bulat 0 atau lebih.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("products")
+    .update({ stock: stock })
+    .eq("id", id);
+
+  if (error) {
+    alert("Gagal memperbarui stok: " + error.message);
+    return;
+  }
+
+  alert("Stok produk berhasil diperbarui!");
+  await loadProducts();
+  renderAdmin();
+}
 
 // MENONAKTIFKAN PRODUK DI SUPABASE
 async function deleteProduct(id) {
@@ -1075,11 +1111,18 @@ async function deleteProduct(id) {
 function renderAdmin() {
   document.getElementById("adminList").innerHTML =
     products.map(p => `
-      <div class="admin-item">
-        <span>
+      <div class="admin-item" style="align-items:flex-start;flex-wrap:wrap">
+        <div style="flex:1;min-width:180px">
           <strong>${escapeHtml(p.name)}</strong><br>
-          <small>${rupiah(p.price)} · Stok ${p.stock}</small>
-        </span>
+          <small>${rupiah(p.price)}</small>
+          <label style="display:block;margin-top:8px;font-size:.85rem">
+            Jumlah stok
+            <input class="field" id="stock-${p.id}" type="number" min="0" step="1"
+              value="${p.stock}" style="margin-top:5px">
+          </label>
+          <button onclick="updateProductStock('${p.id}')"
+            style="margin-top:8px;background:#718b75;color:white">Simpan Stok</button>
+        </div>
         <button onclick="deleteProduct('${p.id}')">Hapus</button>
       </div>
     `).join("") || "<p>Belum ada produk.</p>";
