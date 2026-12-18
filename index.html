@@ -230,8 +230,12 @@ footer{
   text-align:center;
   padding:30px 20px;
   font-size:.88rem;
+  line-height:1.8;
   border-top:1px solid var(--line);
 }
+footer a{color:var(--green);font-weight:800;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.footer-title{color:var(--ink);font-weight:900;margin-bottom:6px}
 .overlay{position:fixed;inset:0;background:#1119;z-index:10;display:none;align-items:center;justify-content:center;padding:15px}
 .modal{background:white;width:min(570px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0004}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal h2{font-size:1.4rem}
@@ -457,7 +461,13 @@ footer{
     <div><strong>💛 Untuk Segala Suasana</strong><span>Camilan untuk keluarga dan teman.</span></div>
   </section>
 </main>
-<footer>© <span id="year"></span> TITO JAYA KERIPIK · Terima kasih sudah mendukung UMKM lokal.</footer>
+<footer>
+  <div class="footer-title">TITO JAYA KERIPIK</div>
+  <div>📍 Jl. Ketos, Banjaran, Kec. Sumberjaya, Kabupaten Majalengka, Jawa Barat 45468</div>
+  <div><a href="https://www.google.com/maps/search/?api=1&query=Jl.%20Ketos%2C%20Banjaran%2C%20Kec.%20Sumberjaya%2C%20Kabupaten%20Majalengka%2C%20Jawa%20Barat%2045468" target="_blank" rel="noopener noreferrer">Lihat Petunjuk Lokasi di Google Maps</a></div>
+  <div><a href="https://fb.me/titokeripiktempe" target="_blank" rel="noopener noreferrer">Kunjungi Facebook Kami</a></div>
+  <div style="margin-top:12px">© <span id="year"></span> TITO JAYA KERIPIK · Terima kasih sudah mendukung UMKM lokal.</div>
+</footer>
 
 <div class="overlay" id="cartOverlay" onclick="outsideClose(event,'cartOverlay')"><div class="modal">
   <div class="modal-head"><h2>Keranjang Belanja</h2><button class="close" onclick="closeModal('cartOverlay')">✕</button></div>
@@ -1037,7 +1047,7 @@ async function saveProduct() {
       weight: weight,
       description: description,
       image_url: imageUrl,
-      stock: 10,
+      stock: stock,
       is_active: true
     }]);
 
