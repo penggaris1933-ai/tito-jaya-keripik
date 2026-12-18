@@ -502,10 +502,24 @@ footer a:hover{text-decoration:underline}
   <p>Silakan scan QRIS berikut menggunakan aplikasi pembayaran Anda.</p>
 
   <img
-    src="images/qris-mandiri.jpg.jpg"
-    alt="QRIS TITO JAYA KERIPIK"
-    style="width:100%; max-width:300px; height:auto; border-radius:12px;"
-  >
+  id="qrisImage"
+  src="images/qris-mandiri.jpg.jpeg"
+  alt="QRIS TITO JAYA KERIPIK"
+  style="
+    display:block;
+    width:100%;
+    max-width:300px;
+    height:auto;
+    margin:20px auto;
+    border-radius:12px;
+    object-fit:contain;
+  "
+  onerror="this.style.display='none'; document.getElementById('qrisError').style.display='block';"
+>
+
+<p id="qrisError" style="display:none;color:red;">
+  Gambar QRIS gagal dimuat. Periksa nama dan lokasi file.
+</p>
 
   <div style="background:#f4f5ef; padding:15px; border-radius:12px; margin:15px 0;">
     <strong>Total Pembayaran:</strong>
