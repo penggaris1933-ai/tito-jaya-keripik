@@ -471,19 +471,24 @@ footer{
     <textarea class="field full" id="buyerNote" rows="2" placeholder="Catatan pesanan (opsional)"></textarea>
   </div>
   
+
 <p style="font-size:.82rem;color:#777">
-  Silakan isi data pemesan, lalu tampilkan QRIS untuk melakukan pembayaran.
+  Silakan pilih metode pembayaran yang diinginkan.
 </p>
 
-<button class="primary" onclick="checkout()">
-  Tampilkan QRIS Pembayaran
-</button>
+<div style="display:grid; gap:10px; margin-top:15px;">
+  <button class="primary" onclick="checkout('qris')">
+    Bayar Online (QRIS)
+  </button>
 
-<!-- AREA PEMBAYARAN QRIS -->
+  <button class="secondary" onclick="checkout('toko')">
+    Datang Langsung ke Toko
+  </button>
+</div>
+
+<!-- PEMBAYARAN QRIS -->
 <div id="qrisPayment" style="display:none; margin-top:25px; text-align:center;">
-
   <h3>Pembayaran QRIS TITO JAYA</h3>
-
   <p>Silakan scan QRIS berikut menggunakan aplikasi pembayaran Anda.</p>
 
   <img
@@ -501,8 +506,23 @@ footer{
   <button class="primary" onclick="sendOrderToWhatsApp()">
     Kirim Pesanan via WhatsApp
   </button>
-
 </div>
+
+<!-- PEMESANAN DATANG LANGSUNG -->
+<div id="tokoPayment" style="display:none; margin-top:25px; text-align:center;">
+  <h3>Pesanan Datang Langsung ke Toko</h3>
+  <p>
+    Silakan datang langsung ke toko TITO JAYA KERIPIK.
+    Pembayaran dilakukan di toko.
+  </p>
+
+  <h2 id="tokoTotal" style="color:#526b56;">Rp0</h2>
+
+  <button class="primary" onclick="sendOrderToWhatsApp()">
+    Konfirmasi Pesanan via WhatsApp
+  </button>
+</div>
+
 
 </div></div>
   <!-- CHATBOT TITO JAYA -->
@@ -610,7 +630,7 @@ const supabaseClient = window.supabase.createClient(
 
 let products = [];
 let cart = {};
-
+let selectedPaymentMethod = "";
 function rupiah(n) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -874,7 +894,11 @@ function outsideClose(e, id) {
 
 // PESANAN WHATSAPP
 
-function checkout() {
+
+function sendOrderToWhatsApp() {
+  const items = Object.entries(cart).filter(([id, qty]) => qty > 0);
+
+  if (!items.length) {function checkout(method) {
   const items = Object.entries(cart).filter(([id, qty]) => qty > 0);
 
   if (!items.length) {
@@ -884,29 +908,36 @@ function checkout() {
 
   const name = document.getElementById("buyerName").value.trim();
   const phone = document.getElementById("buyerPhone").value.trim();
+  const delivery = document.getElementById("delivery").value;
+  const address = document.getElementById("buyerAddress").value.trim();
 
   if (!name || !phone) {
     alert("Mohon isi nama dan nomor HP terlebih dahulu.");
     return;
   }
 
-  const delivery = document.getElementById("delivery").value;
-  const address = document.getElementById("buyerAddress").value.trim();
+  if (delivery === "Kurir / ekspedisi" && !address) {
+    alert("Mohon isi alamat pengiriman.");
+    return;
+  }
+
+  selectedPaymentMethod = method;
+
+  document.getElementById("qrisPayment").style.display =
+    method === "qris" ? "block" : "none";
+
+  document.getElementById("tokoPayment").style.display =
+    method === "toko" ? "block" : "none";
 
   document.getElementById("qrisTotal").textContent = rupiah(total());
+  document.getElementById("tokoTotal").textContent = rupiah(total());
 
-  const qris = document.getElementById("qrisPayment");
-  qris.style.display = "block";
+  const target = method === "qris"
+    ? document.getElementById("qrisPayment")
+    : document.getElementById("tokoPayment");
 
-  qris.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-function sendOrderToWhatsApp() {
-  const items = Object.entries(cart).filter(([id, qty]) => qty > 0);
-
-  if (!items.length) {
     alert("Keranjang masih kosong.");
     return;
   }
